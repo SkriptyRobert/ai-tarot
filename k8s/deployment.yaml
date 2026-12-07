@@ -27,9 +27,8 @@ spec:
       labels:
         app: k3s-tarot-oracle
     spec:
-      # If your internal registry requires authentication, create a secret and uncomment:
-      # imagePullSecrets:
-      #   - name: brose-registry-secret
+      # ServiceAccount with attached imagePullSecret for the internal registry (uncomment and set name if needed, or omit if using the namespace default SA)
+      # serviceAccountName: <SERVICE_ACCOUNT_NAME>
       containers:
         - name: tarot-oracle
           # Replace <BROSE_REGISTRY_HOST> with your internal registry address (e.g. registry.brose.local:5000)
