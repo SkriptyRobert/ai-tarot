@@ -2,20 +2,26 @@ import React, { useEffect, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
+  Ban,
   Box,
   Check,
+  ChevronDown,
+  ChevronRight,
   Clock,
   Compass,
   Cpu,
+  Eye,
   HardDrive,
   Lightbulb,
   ListChecks,
   MemoryStick,
   RefreshCw,
   RotateCw,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   Terminal,
+  Wrench,
 } from 'lucide-react';
 import { getArcanaNumeral, TarotArtwork } from './components/TarotArtwork';
 
@@ -24,33 +30,51 @@ const MOOD_STYLES = {
     badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
     glow: 'from-emerald-500/20 via-amber-400/10 to-indigo-500/20',
     accent: '#34d399',
-    label: 'CHILL',
   },
   BLESSED: {
     badge: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
     glow: 'from-sky-500/20 via-amber-400/10 to-indigo-500/20',
     accent: '#38bdf8',
-    label: 'BLESSED',
   },
   CAUTIOUS: {
     badge: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
     glow: 'from-amber-500/20 via-orange-400/10 to-indigo-500/20',
     accent: '#fbbf24',
-    label: 'CAUTIOUS',
   },
   CHAOTIC: {
     badge: 'bg-rose-500/15 text-rose-300 border-rose-400/30',
     glow: 'from-rose-500/25 via-amber-500/10 to-purple-500/20',
     accent: '#fb7185',
-    label: 'CHAOTIC',
   },
   CURSED: {
     badge: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-400/30',
     glow: 'from-fuchsia-500/25 via-rose-500/10 to-indigo-500/20',
     accent: '#e879f9',
-    label: 'CURSED',
   },
 };
+
+const FAQ_ITEMS = [
+  {
+    q: 'What is this experiment?',
+    a: 'An autonomous AI self-care experiment. A local Qwen model running via omp wakes up once a day inside this Linux + K3s server, inspects its own health, decides what to fix or leave alone, and reflects on its existence through a daily Tarot reading.',
+  },
+  {
+    q: 'How does the AI care for the server?',
+    a: 'Instead of rigid cron scripts, Qwen acts as the server’s caretaker. It checks system vitals, kernel/SSH logs, and Kubernetes pods, performs safe maintenance when needed (like clearing dead pods or pruning logs), and deliberately skips unnecessary work on calm days.',
+  },
+  {
+    q: 'What are its hard boundaries?',
+    a: 'It lives strictly inside this single host. It is forbidden from rebooting or powering off the machine (reboot, poweroff, shutdown), and forbidden from connecting to or affecting any other server (ssh, scp, rsync).',
+  },
+  {
+    q: 'What do the Tarot cards mean?',
+    a: 'Each Major Arcana card maps real cluster telemetry to an archetype: The Hermit means quiet namespaces and idle CPUs, Wheel of Fortune means overnight pod restarts, and The Tower (especially reversed) warns of disk pressure or failing workloads.',
+  },
+  {
+    q: 'Can visitors interact with the AI?',
+    a: 'No. This dashboard is a read-only observation window. The agent lives in its own daily loop and reports its state to /api/reports, persisted in a single JSON file on a K3s PersistentVolumeClaim.',
+  },
+];
 
 function getMoodStyle(mood) {
   const key = String(mood || 'CHILL').toUpperCase();
@@ -64,6 +88,7 @@ export default function App() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [flipped, setFlipped] = useState(false);
+  const [openFaq, setOpenFaq] = useState({ 0: true });
 
   async function fetchReports(isManual = false) {
     if (isManual) setRefreshing(true);
@@ -96,10 +121,14 @@ export default function App() {
   const activeReport = reports.find((r) => r.id === selectedId) || reports[0] || null;
   const moodStyle = getMoodStyle(activeReport?.mood);
 
+  function toggleFaq(idx) {
+    setOpenFaq((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  }
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Header */}
-      <header className="border-b border-amber-500/15 bg-[#090a14]/80 backdrop-blur-md sticky top-0 z-20">
+      <header className="border-b border-amber-500/15 bg-[#090a14]/85 backdrop-blur-md sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-400/30 flex items-center justify-center text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.15)]">
@@ -110,15 +139,21 @@ export default function App() {
                 K3s Daily Tarot Oracle
               </h1>
               <p className="font-mono-tech text-xs text-slate-400">
-                Cluster divination via <span className="text-amber-300/90">omp + Qwen</span>
+                Autonomous AI Self-Care Experiment ·{' '}
+                <span className="text-amber-300/90">omp + Local Qwen</span>
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 font-mono-tech text-xs text-slate-300">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-950/50 border border-emerald-500/25 font-mono-tech text-xs text-emerald-300">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>{reports.length} {reports.length === 1 ? 'reading' : 'readings'} archived</span>
+              <span>Caretaker Active</span>
+            </div>
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 font-mono-tech text-xs text-slate-300">
+              <span>
+                {reports.length} {reports.length === 1 ? 'day' : 'days'} logged
+              </span>
             </div>
             <button
               onClick={() => fetchReports(true)}
@@ -163,7 +198,7 @@ export default function App() {
             <p className="text-slate-400 max-w-lg mx-auto text-sm">
               No daily Tarot readings have been recorded yet. Send your first reading with an HTTP{' '}
               <code className="font-mono-tech text-amber-300">POST /api/reports</code> from your{' '}
-              <code className="font-mono-tech text-amber-300">omp</code> + Qwen cron agent.
+              <code className="font-mono-tech text-amber-300">omp</code> + Qwen agent.
             </p>
             <pre className="text-left max-w-xl mx-auto mt-4 p-4 rounded-xl bg-black/50 border border-slate-800 font-mono-tech text-xs text-slate-300 overflow-x-auto">
 {`curl -X POST http://localhost:3000/api/reports \\
@@ -178,7 +213,6 @@ export default function App() {
               {/* Left: Interactive Tarot Card */}
               <div className="lg:col-span-5 flex flex-col items-center">
                 <div className="relative w-full max-w-[320px] perspective-1000">
-                  {/* Ambient Aura */}
                   <div
                     className={`absolute -inset-4 rounded-3xl bg-gradient-to-br ${moodStyle.glow} blur-2xl animate-aura pointer-events-none`}
                   />
@@ -196,7 +230,6 @@ export default function App() {
                     >
                       {/* Front Face */}
                       <div className="absolute inset-0 backface-hidden rounded-2xl bg-gradient-to-b from-[#131528] via-[#0b0c18] to-[#080912] border-2 border-amber-400/50 p-3.5 shadow-[0_20px_60px_rgba(0,0,0,0.75)] flex flex-col justify-between">
-                        {/* Inner Gold Frame */}
                         <div className="flex-1 rounded-xl border border-amber-400/25 p-4 flex flex-col justify-between relative overflow-hidden">
                           <div className="flex items-center justify-between text-xs font-tarot tracking-[0.2em] text-amber-300/90">
                             <span>{getArcanaNumeral(activeReport.card_name)}</span>
@@ -224,13 +257,13 @@ export default function App() {
                             </div>
                             <div className="mt-1 inline-flex items-center gap-1.5 text-[10px] font-mono-tech text-slate-400 group-hover:text-amber-200 transition">
                               <RotateCw className="w-3 h-3" />
-                              Click card to inspect sigil
+                              Click card to inspect seal
                             </div>
                           </div>
                         </div>
                       </div>
 
-                      {/* Back Face (Cluster Sigil & Telemetry Summary) */}
+                      {/* Back Face */}
                       <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl bg-gradient-to-b from-[#111326] to-[#070811] border-2 border-amber-400/50 p-4 shadow-[0_20px_60px_rgba(0,0,0,0.75)] flex flex-col">
                         <div className="flex-1 rounded-xl border border-amber-400/25 p-5 flex flex-col items-center justify-center text-center gap-4">
                           <Terminal className="w-8 h-8 text-amber-300" />
@@ -243,6 +276,8 @@ export default function App() {
                             Mood: {activeReport.mood}
                             <br />
                             Pods: {activeReport.server_stats?.k3s_pods_ok || 'N/A'}
+                            <br />
+                            Actions: {activeReport.actions_taken?.length || 0}
                             <br />
                             Incidents: {activeReport.incidents?.length || 0}
                           </p>
@@ -260,10 +295,9 @@ export default function App() {
               {/* Right: Prophecy & Cluster Vitals */}
               <div className="lg:col-span-7 space-y-6">
                 <div className="rounded-2xl border border-amber-500/20 bg-[#0d0e1c]/90 backdrop-blur-sm p-6 sm:p-8 shadow-xl space-y-6">
-                  {/* Top Meta */}
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <span className="font-mono-tech text-xs uppercase tracking-widest text-amber-300/80">
-                      Daily Reading · {activeReport.date}
+                      Daily Self-Care Log · {activeReport.date}
                     </span>
                     <span
                       className={`px-3 py-1 rounded-full text-xs font-mono-tech font-semibold border ${moodStyle.badge}`}
@@ -272,7 +306,6 @@ export default function App() {
                     </span>
                   </div>
 
-                  {/* Title & Subtitle */}
                   <div className="space-y-2">
                     <h2 className="font-tarot text-3xl sm:text-4xl font-bold text-amber-50 tracking-wide">
                       {activeReport.card_name}
@@ -284,7 +317,6 @@ export default function App() {
                     )}
                   </div>
 
-                  {/* Prophecy Body */}
                   <blockquote className="relative rounded-xl bg-black/35 border border-amber-400/20 p-5 text-slate-200 leading-relaxed text-base sm:text-[17px]">
                     <span className="font-tarot text-3xl text-amber-400/40 absolute top-2 left-3 select-none">
                       “
@@ -292,33 +324,16 @@ export default function App() {
                     <p className="pl-5 pr-2">{activeReport.funny_reading}</p>
                   </blockquote>
 
-                  {/* Server Vitals */}
                   <div className="space-y-3">
                     <h3 className="font-mono-tech text-xs uppercase tracking-widest text-slate-400 flex items-center gap-2">
                       <Activity className="w-3.5 h-3.5 text-amber-300" />
                       Node &amp; K3s Vitals
                     </h3>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                      <StatTile
-                        icon={Clock}
-                        label="Uptime"
-                        value={activeReport.server_stats?.uptime}
-                      />
-                      <StatTile
-                        icon={Cpu}
-                        label="CPU Load"
-                        value={activeReport.server_stats?.cpu_load}
-                      />
-                      <StatTile
-                        icon={MemoryStick}
-                        label="RAM Used"
-                        value={activeReport.server_stats?.ram_used}
-                      />
-                      <StatTile
-                        icon={HardDrive}
-                        label="Disk Used"
-                        value={activeReport.server_stats?.disk_used}
-                      />
+                      <StatTile icon={Clock} label="Uptime" value={activeReport.server_stats?.uptime} />
+                      <StatTile icon={Cpu} label="CPU Load" value={activeReport.server_stats?.cpu_load} />
+                      <StatTile icon={MemoryStick} label="RAM Used" value={activeReport.server_stats?.ram_used} />
+                      <StatTile icon={HardDrive} label="Disk Used" value={activeReport.server_stats?.disk_used} />
                       <StatTile
                         icon={Box}
                         label="K3s Pods OK"
@@ -328,7 +343,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Incidents / Omens */}
                   <div className="space-y-2.5 pt-2 border-t border-slate-800/80">
                     <h3 className="font-mono-tech text-xs uppercase tracking-widest text-slate-400">
                       Cluster Omens &amp; Incidents
@@ -413,9 +427,7 @@ export default function App() {
                 <h3 className="font-tarot text-lg tracking-wider text-amber-100">
                   Archive of Past Divinations
                 </h3>
-                <span className="font-mono-tech text-xs text-slate-400">
-                  Newest first
-                </span>
+                <span className="font-mono-tech text-xs text-slate-400">Newest first</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -437,9 +449,7 @@ export default function App() {
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="font-mono-tech text-xs text-slate-400">
-                          {item.date}
-                        </span>
+                        <span className="font-mono-tech text-xs text-slate-400">{item.date}</span>
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-mono-tech border ${itemMood.badge}`}
                         >
@@ -463,10 +473,92 @@ export default function App() {
             </section>
           </>
         )}
+
+        {/* AI Caretaker Scope & Hard Boundaries */}
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-mono-tech text-sm font-semibold text-emerald-400 flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4" />
+              <span>$ AI Caretaker Scope &amp; Boundaries</span>
+            </h3>
+            <span className="font-mono-tech text-xs text-slate-500">
+              Autonomous inside this host · Zero external reach
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-xl border border-slate-800 bg-[#090a14]/90 p-5 space-y-2.5">
+              <div className="flex items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-wider text-sky-300">
+                <Eye className="w-4 h-4" />
+                <span>Observe &amp; Read Logs</span>
+              </div>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Inspects CPU, RAM, swap (<code className="text-slate-300">vmstat</code>), disk space,{' '}
+                <code className="text-slate-300">systemd</code> units, kernel/OOM logs, SSH bot traffic, and K3s pods, events &amp; TLS certs.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-slate-800 bg-[#090a14]/90 p-5 space-y-2.5">
+              <div className="flex items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                <Wrench className="w-4 h-4" />
+                <span>Decide &amp; Self-Care</span>
+              </div>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Autonomously decides whether to vacuum logs, prune unused container images, clear dead job pods, bounce stuck non-critical units, or deliberately do nothing.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-rose-500/25 bg-rose-950/15 p-5 space-y-2.5">
+              <div className="flex items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-wider text-rose-300">
+                <Ban className="w-4 h-4" />
+                <span>Hard Boundaries</span>
+              </div>
+              <p className="text-xs text-rose-200/80 leading-relaxed">
+                Strictly forbidden from <code className="text-rose-200">reboot</code> /{' '}
+                <code className="text-rose-200">poweroff</code>, leaving the host via{' '}
+                <code className="text-rose-200">ssh</code> / <code className="text-rose-200">scp</code>, or deleting namespaces, PVCs, and its own report history.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* $ FAQ Terminal Accordion (inspired by posledniping.cz) */}
+        <section className="rounded-2xl border border-slate-800/90 bg-[#080912]/90 p-6 sm:p-8 space-y-4">
+          <h3 className="font-mono-tech text-sm font-semibold text-emerald-400">
+            $ FAQ
+          </h3>
+          <div className="divide-y divide-slate-800/70">
+            {FAQ_ITEMS.map((item, idx) => {
+              const isOpen = Boolean(openFaq[idx]);
+              return (
+                <div key={item.q} className="py-3 first:pt-1 last:pb-1">
+                  <button
+                    type="button"
+                    onClick={() => toggleFaq(idx)}
+                    className="w-full flex items-center gap-2 text-left font-mono-tech text-sm text-slate-200 hover:text-amber-200 transition cursor-pointer"
+                  >
+                    {isOpen ? (
+                      <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+                    ) : (
+                      <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                    )}
+                    <span className="text-slate-500">&gt;</span>
+                    <span>{item.q}</span>
+                  </button>
+                  {isOpen && (
+                    <p className="mt-2 pl-7 text-sm text-slate-400 leading-relaxed">
+                      {item.a}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
       </main>
 
       <footer className="border-t border-slate-900 py-5 text-center font-mono-tech text-xs text-slate-500">
-        K3s Daily Tarot Oracle · Single-Container Node + React · Persistent JSON Store
+        K3s Daily Tarot Oracle · Autonomous AI Self-Care Experiment · Persistent JSON Store
       </footer>
     </div>
   );
