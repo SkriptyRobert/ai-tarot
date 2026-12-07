@@ -13,7 +13,6 @@ import {
   Lightbulb,
   ListChecks,
   MemoryStick,
-  RefreshCw,
   RotateCw,
   ShieldCheck,
   Sparkles,
@@ -141,24 +140,10 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-950/50 border border-emerald-500/25 font-mono-tech text-xs text-emerald-300">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Caretaker Active</span>
-            </div>
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 font-mono-tech text-xs text-slate-300">
-              <span>
-                {reports.length} {reports.length === 1 ? 'day' : 'days'} logged
-              </span>
-            </div>
-            <button
-              onClick={() => fetchReports(true)}
-              disabled={refreshing}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-mono-tech transition cursor-pointer disabled:opacity-50"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-              Refresh
-            </button>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 font-mono-tech text-xs text-slate-300">
+            <span>
+              {reports.length} {reports.length === 1 ? 'day' : 'days'} logged
+            </span>
           </div>
         </div>
       </header>
