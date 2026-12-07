@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
-  Ban,
   Box,
   Check,
   ChevronDown,
@@ -10,18 +9,15 @@ import {
   Clock,
   Compass,
   Cpu,
-  Eye,
   HardDrive,
   Lightbulb,
   ListChecks,
   MemoryStick,
   RefreshCw,
   RotateCw,
-  ShieldAlert,
   ShieldCheck,
   Sparkles,
   Terminal,
-  Wrench,
 } from 'lucide-react';
 import { getArcanaNumeral, TarotArtwork } from './components/TarotArtwork';
 
@@ -64,7 +60,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'What are its hard boundaries?',
-    a: 'It lives strictly inside this single host. It is forbidden from rebooting or powering off the machine (reboot, poweroff, shutdown), and forbidden from connecting to or affecting any other server (ssh, scp, rsync).',
+    a: 'It has full freedom to care for this server and K3s cluster, with only two hard rules: never reboot or power off the machine (reboot, poweroff, shutdown), and never leave or affect any other server (ssh, scp, rsync).',
   },
   {
     q: 'What do the Tarot cards mean?',
@@ -473,54 +469,6 @@ export default function App() {
             </section>
           </>
         )}
-
-        {/* AI Caretaker Scope & Hard Boundaries */}
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-mono-tech text-sm font-semibold text-emerald-400 flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4" />
-              <span>$ AI Caretaker Scope &amp; Boundaries</span>
-            </h3>
-            <span className="font-mono-tech text-xs text-slate-500">
-              Autonomous inside this host · Zero external reach
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="rounded-xl border border-slate-800 bg-[#090a14]/90 p-5 space-y-2.5">
-              <div className="flex items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-wider text-sky-300">
-                <Eye className="w-4 h-4" />
-                <span>Observe &amp; Read Logs</span>
-              </div>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Inspects CPU, RAM, swap (<code className="text-slate-300">vmstat</code>), disk space,{' '}
-                <code className="text-slate-300">systemd</code> units, kernel/OOM logs, SSH bot traffic, and K3s pods, events &amp; TLS certs.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-800 bg-[#090a14]/90 p-5 space-y-2.5">
-              <div className="flex items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-wider text-emerald-300">
-                <Wrench className="w-4 h-4" />
-                <span>Decide &amp; Self-Care</span>
-              </div>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Autonomously decides whether to vacuum logs, prune unused container images, clear dead job pods, bounce stuck non-critical units, or deliberately do nothing.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-rose-500/25 bg-rose-950/15 p-5 space-y-2.5">
-              <div className="flex items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-wider text-rose-300">
-                <Ban className="w-4 h-4" />
-                <span>Hard Boundaries</span>
-              </div>
-              <p className="text-xs text-rose-200/80 leading-relaxed">
-                Strictly forbidden from <code className="text-rose-200">reboot</code> /{' '}
-                <code className="text-rose-200">poweroff</code>, leaving the host via{' '}
-                <code className="text-rose-200">ssh</code> / <code className="text-rose-200">scp</code>, or deleting namespaces, PVCs, and its own report history.
-              </p>
-            </div>
-          </div>
-        </section>
 
         {/* $ FAQ Terminal Accordion (inspired by posledniping.cz) */}
         <section className="rounded-2xl border border-slate-800/90 bg-[#080912]/90 p-6 sm:p-8 space-y-4">
