@@ -132,7 +132,7 @@ export default function App() {
             </div>
             <div>
               <h1 className="font-tarot text-lg sm:text-xl font-bold tracking-wider text-amber-100">
-                K3s Daily Tarot Oracle
+                Linux &amp; K3s Daily Tarot Oracle
               </h1>
               <p className="font-mono-tech text-xs text-slate-400">
                 Autonomous AI Self-Care Experiment ·{' '}
@@ -264,7 +264,7 @@ export default function App() {
                         <div className="flex-1 rounded-xl border border-amber-400/25 p-5 flex flex-col items-center justify-center text-center gap-4">
                           <Terminal className="w-8 h-8 text-amber-300" />
                           <div className="font-tarot text-sm tracking-[0.2em] uppercase text-amber-200">
-                            K3s Oracle Seal
+                            Server &amp; K3s Oracle Seal
                           </div>
                           <p className="font-mono-tech text-xs text-slate-300 leading-relaxed">
                             ID: {activeReport.id}
@@ -506,7 +506,7 @@ export default function App() {
       </main>
 
       <footer className="border-t border-slate-900 py-5 text-center font-mono-tech text-xs text-slate-500">
-        K3s Daily Tarot Oracle · Autonomous AI Self-Care Experiment · Persistent JSON Store
+        Linux &amp; K3s Daily Tarot Oracle · Autonomous AI Self-Care Experiment · Persistent JSON Store
       </footer>
     </div>
   );
