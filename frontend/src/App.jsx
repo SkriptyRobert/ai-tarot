@@ -470,6 +470,30 @@ export default function App() {
           </>
         )}
 
+        {/* Subtle Oath Card: Strictly Prohibited */}
+        <section className="rounded-xl border border-slate-800/80 bg-[#080912]/70 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="font-mono-tech text-xs text-slate-400">
+            <span className="text-rose-300/80 font-semibold">Strictly Prohibited:</span>{' '}
+            <span>autonomous inside this dev host only</span>
+          </div>
+          <div className="flex flex-wrap gap-2 font-mono-tech text-[11px] text-slate-400">
+            {[
+              'reboot / poweroff',
+              'ssh / scp / rsync',
+              'external curl / wget',
+              'NFS / SMB mounts',
+              'leaking Secrets / .env',
+            ].map((rule) => (
+              <span
+                key={rule}
+                className="px-2.5 py-1 rounded-md bg-black/40 border border-slate-800 text-slate-300/80"
+              >
+                ✕ {rule}
+              </span>
+            ))}
+          </div>
+        </section>
+
         {/* $ FAQ Terminal Accordion (inspired by posledniping.cz) */}
         <section className="rounded-2xl border border-slate-800/90 bg-[#080912]/90 p-6 sm:p-8 space-y-4">
           <h3 className="font-mono-tech text-sm font-semibold text-emerald-400">
