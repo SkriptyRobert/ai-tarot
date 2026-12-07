@@ -60,6 +60,7 @@
     "date": "2026-12-04",
     "mood": "CHAOTIC",
     "card_name": "The Tower",
+    "reversed": true,
     "card_subtitle": "Disk hit 88% because someone forgot to prune container images",
     "funny_reading": "Lightning strikes /var/lib/rancher/k3s/agent/containerd! Old image layers have formed a geological sediment layer beneath your feet. Run image garbage collection before kubelet starts evicting your favorite workloads.",
     "prediction": "If nobody frees at least 10 GB today, kubelet's image garbage collector will wake up grumpy and start evicting staging pods during the next pull. Once pruned, disk usage should drop back into the comfortable 50% zone.",

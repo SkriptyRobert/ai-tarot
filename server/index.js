@@ -72,6 +72,7 @@ app.post('/api/reports', (req, res) => {
     mood: String(body.mood || 'CHILL').toUpperCase(),
     card_name: String(body.card_name),
     card_subtitle: String(body.card_subtitle || ''),
+    reversed: Boolean(body.reversed),
     funny_reading: String(body.funny_reading),
     prediction: String(body.prediction || ''),
     daily_advice: String(body.daily_advice || ''),

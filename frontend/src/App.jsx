@@ -209,12 +209,18 @@ export default function App() {
                             <TarotArtwork
                               cardName={activeReport.card_name}
                               accentColor={moodStyle.accent}
+                              reversed={Boolean(activeReport.reversed)}
                             />
                           </div>
 
                           <div className="text-center border-t border-amber-400/20 pt-3">
                             <div className="font-tarot text-lg sm:text-xl font-bold tracking-wider text-amber-100 uppercase">
                               {activeReport.card_name}
+                              {activeReport.reversed && (
+                                <span className="ml-2 align-middle text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/30">
+                                  REVERSED
+                                </span>
+                              )}
                             </div>
                             <div className="mt-1 inline-flex items-center gap-1.5 text-[10px] font-mono-tech text-slate-400 group-hover:text-amber-200 transition">
                               <RotateCw className="w-3 h-3" />
