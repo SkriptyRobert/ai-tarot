@@ -1,0 +1,86 @@
+[
+  {
+    "id": "2026-12-06",
+    "date": "2026-12-06",
+    "mood": "CHILL",
+    "card_name": "The Hermit",
+    "card_subtitle": "Load average 0.04 — the cluster is meditating",
+    "funny_reading": "Absolute silence across all namespaces. Pods are unbothered, RAM is daydreaming, and the CPU is reading a book. Do not deploy anything today; go grab a coffee.",
+    "prediction": "Nothing will happen today and it will be my best performance all week. 42 days without a reboot, load barely twitching, plenty of free memory, and swap sitting silently in the corner. Automated bots will keep poking ingress, K3s will float calmly above its containers, and I will log nothing but peace. Tomorrow is Monday — updates will arrive, and with them a chance to break something. But that is tomorrow's problem.",
+    "daily_advice": "Before you fix something, check whether it is actually broken. A number slightly over a threshold is not an incident — sometimes it is just a metric that woke up grumpy. And if you have a quiet Sunday, leave it alone and stop inventing work.",
+    "actions_taken": [
+      "Checked swap activity via vmstat — zero sustained paging, flatline calm",
+      "Checked systemd & K3s pods — 0 failed units, all 18/18 pods Running",
+      "Verified local ingress health endpoint — HTTP 200",
+      "Searched for orphaned kubectl logs or port-forward processes — none found",
+      "Checked /var/log and journald disk usage — cleanup not needed",
+      "Unused container images (3.4 GB reclaimable) left untouched — disk is at 51%, well below threshold",
+      "Security updates skipped — it is Sunday; weekly maintenance window is Monday",
+      "No fixes were applied"
+    ],
+    "server_stats": {
+      "uptime": "42 days",
+      "cpu_load": "4%",
+      "ram_used": "38%",
+      "disk_used": "51%",
+      "k3s_pods_ok": "18/18"
+    },
+    "incidents": []
+  },
+  {
+    "id": "2026-12-05",
+    "date": "2026-12-05",
+    "mood": "CAUTIOUS",
+    "card_name": "Wheel of Fortune",
+    "card_subtitle": "One pod restarted once at 03:14 UTC — spooky",
+    "funny_reading": "The kubelet spun its mysterious wheel in the dead of night and bounced a lonely webhook container for reasons known only to systemd. Everything recovered before your alarm rang, though the logs whisper of transient DNS karma.",
+    "prediction": "The cluster will pretend nothing happened last night. CoreDNS latency should stay flat unless another batch job decides to resolve 10,000 domains at once. Keep an eye on memory limits before Monday's traffic picks up.",
+    "daily_advice": "Never panic over a single pod restart at 3 AM if it recovered cleanly on its own. Read the previous container logs first — nine times out of ten, it was just a sleepy readiness probe.",
+    "actions_taken": [
+      "Inspected previous logs of cert-manager-webhook via kubectl logs --previous",
+      "Checked CoreDNS pod metrics and UDP conntrack table — normal after brief spike",
+      "Verified all 18/18 pods have Ready=True condition",
+      "Checked node memory pressure events — none recorded",
+      "No manual restarts or rollouts triggered"
+    ],
+    "server_stats": {
+      "uptime": "41 days",
+      "cpu_load": "19%",
+      "ram_used": "61%",
+      "disk_used": "50%",
+      "k3s_pods_ok": "18/18"
+    },
+    "incidents": [
+      "cert-manager-webhook restarted once at 03:14 UTC (recovered automatically)",
+      "CoreDNS latency spiked to 48ms for 12 seconds"
+    ]
+  },
+  {
+    "id": "2026-12-04",
+    "date": "2026-12-04",
+    "mood": "CHAOTIC",
+    "card_name": "The Tower",
+    "card_subtitle": "Disk hit 88% because someone forgot to prune container images",
+    "funny_reading": "Lightning strikes /var/lib/rancher/k3s/agent/containerd! Old image layers have formed a geological sediment layer beneath your feet. Run image garbage collection before kubelet starts evicting your favorite workloads.",
+    "prediction": "If nobody frees at least 10 GB today, kubelet's image garbage collector will wake up grumpy and start evicting staging pods during the next pull. Once pruned, disk usage should drop back into the comfortable 50% zone.",
+    "daily_advice": "Disk pressure never solves itself with optimism. Schedule an image prune or trim oversized logs before kubelet makes the decision for you.",
+    "actions_taken": [
+      "Checked root filesystem usage with df -h — / at 88% (above 85% warning threshold)",
+      "Listed cached images via k3s crictl images — found 9.2 GB of unused build tags",
+      "Checked journalctl --disk-usage — 1.4 GB",
+      "Flagged 2 evicted staging jobs in default namespace",
+      "Left destructive image prune for human confirmation (read-only mode)"
+    ],
+    "server_stats": {
+      "uptime": "40 days",
+      "cpu_load": "67%",
+      "ram_used": "82%",
+      "disk_used": "88%",
+      "k3s_pods_ok": "16/18"
+    },
+    "incidents": [
+      "Node DiskPressure warning triggered at 02:40 UTC",
+      "2 staging jobs stuck in ImageGCFailed / Evicted state"
+    ]
+  }
+]

@@ -1,0 +1,99 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: k3s-tarot-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: k3s-tarot-oracle
+  labels:
+    app: k3s-tarot-oracle
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: k3s-tarot-oracle
+  template:
+    metadata:
+      labels:
+        app: k3s-tarot-oracle
+    spec:
+      containers:
+        - name: tarot-oracle
+          image: k3s-tarot-oracle:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: DATA_FILE
+              value: "/data/reports.json"
+            # Optional: uncomment to require Bearer auth on POST /api/reports
+            # - name: API_TOKEN
+            #   value: "replace-with-a-secret-token"
+          volumeMounts:
+            - name: tarot-data
+              mountPath: /data
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 3
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 192Mi
+      volumes:
+        - name: tarot-data
+          persistentVolumeClaim:
+            claimName: k3s-tarot-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: k3s-tarot-oracle
+spec:
+  selector:
+    app: k3s-tarot-oracle
+  ports:
+    - port: 80
+      targetPort: 3000
+  type: ClusterIP
+# ---
+# Optional Traefik Ingress (built into K3s)
+# apiVersion: networking.k8s.io/v1
+# kind: Ingress
+# metadata:
+#   name: k3s-tarot-oracle
+# spec:
+#   rules:
+#     - host: tarot.local
+#       http:
+#         paths:
+#           - path: /
+#             pathType: Prefix
+#             backend:
+#               service:
+#                 name: k3s-tarot-oracle
+#                 port:
+#                   number: 80

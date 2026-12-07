@@ -1,0 +1,17 @@
+{
+  "name": "k3s-daily-tarot-oracle",
+  "version": "1.0.0",
+  "description": "Lightweight single-container K3s Daily Tarot Oracle web app",
+  "private": true,
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "build": "npm --prefix frontend install && npm --prefix frontend run build"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
